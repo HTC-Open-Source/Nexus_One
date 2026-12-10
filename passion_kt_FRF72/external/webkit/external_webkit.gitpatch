@@ -1,0 +1,26 @@
+commit 37d27e3308394bc25e90dbec29776271a131667d
+Author: Cary Clark <cary@android.com>
+Date:   Mon May 24 10:18:52 2010 -0400
+
+    check for null on extremely large images
+    
+    The new PrivateAndroidImageSourceRec allocator may return null
+    if the image sizes are extremely large. Check for this to avoid
+    a null deference.
+    
+    Change-Id: Ia129a87a1794a2696a4e1e415a940ac2b6b50064
+    http://b/2689053
+
+diff --git a/WebCore/platform/graphics/android/ImageSourceAndroid.cpp b/WebCore/platform/graphics/android/ImageSourceAndroid.cpp
+index 06455d2..c953c8a 100644
+--- a/WebCore/platform/graphics/android/ImageSourceAndroid.cpp
++++ b/WebCore/platform/graphics/android/ImageSourceAndroid.cpp
+@@ -289,7 +289,7 @@ void ImageSource::setData(SharedBuffer* data, bool allDataReceived)
+     }
+ 
+     PrivateAndroidImageSourceRec* decoder = m_decoder.m_image;
+-    if (allDataReceived && !decoder->fAllDataReceived) {
++    if (allDataReceived && decoder && !decoder->fAllDataReceived) {
+         decoder->fAllDataReceived = true;
+ 
+         SkBitmap* bm = &decoder->bitmap();
